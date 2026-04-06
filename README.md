@@ -50,7 +50,7 @@ const { variants } = useAppVariants();
     <CardVariantC v-else-if="variants.TaskCard === 'C'" />
 
     <!-- Toggle debug panel using the "2" key -->
-    <div v-if="variants.DebugMode === true" class="debug-panel">
+    <div v-if="variants.DebugMode" class="debug-panel">
       Debug enabled
     </div>
   </div>
