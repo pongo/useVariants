@@ -28,6 +28,22 @@ import { provideAppVariants } from "@/variants.ts";
 provideAppVariants();
 ```
 
+> **Note:** Due to how Vue's `provide`/`inject` works, `inject` only resolves values from ancestor components. Since `App.vue` is the root component, it cannot use `useAppVariants()` — calling `inject` there will find no provider above it.
+>
+> If you need to access variants inside `App.vue` itself, use the return value of `provideAppVariants()` instead:
+>
+> ```ts
+> // App.vue
+> import { provideAppVariants } from "@/variants.ts";
+> import { watchEffect } from "vue";
+>
+> const { variants } = provideAppVariants();
+>
+> watchEffect(() => {
+>   document.documentElement.classList.toggle("debug", variants.DebugMode); // works correctly
+> });
+> ```
+
 ### 3. Use the composable in your components
 
 ```vue
@@ -50,9 +66,7 @@ const { variants } = useAppVariants();
     <CardVariantC v-else-if="variants.TaskCard === 'C'" />
 
     <!-- Toggle debug panel using the "2" key -->
-    <div v-if="variants.DebugMode" class="debug-panel">
-      Debug enabled
-    </div>
+    <div v-if="variants.DebugMode" class="debug-panel">Debug enabled</div>
   </div>
 </template>
 ```

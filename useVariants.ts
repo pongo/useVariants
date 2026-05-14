@@ -51,7 +51,7 @@ export function createVariants<T extends VariantsSetup>(config: T) {
   // multiple independent variant systems can coexist in the same app.
   const injectionKey: InjectionKey<DeepReadonly<InferState<T>>> = Symbol("variants");
 
-  function provideAppVariants(): void {
+  function provideAppVariants(): { variants: DeepReadonly<InferState<T>> } {
     const state = reactive<Record<string, unknown>>({});
 
     for (const [name, options] of Object.entries(config)) {
@@ -78,7 +78,11 @@ export function createVariants<T extends VariantsSetup>(config: T) {
     window.addEventListener("keydown", handleKeydown);
     onUnmounted(() => window.removeEventListener("keydown", handleKeydown));
 
-    provide(injectionKey, readonly(state) as DeepReadonly<InferState<T>>);
+    const readonlyState = readonly(state) as DeepReadonly<InferState<T>>;
+    provide(injectionKey, readonlyState);
+
+    // Return state directly for use in App.vue itself
+    return { variants: readonlyState };
   }
 
   function useAppVariants(): { variants: DeepReadonly<InferState<T>> } {
